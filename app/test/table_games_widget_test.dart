@@ -7,7 +7,7 @@ import 'package:baka_games/games/mahjong/mahjong_game.dart';
 import 'package:baka_games/games/solitaire/solitaire_game.dart';
 import 'package:baka_games/games/shared/table_game.dart';
 import 'package:baka_games/shell/settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_core/game_core.dart';
 

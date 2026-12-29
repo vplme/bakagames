@@ -1,9 +1,25 @@
 import 'package:bird_sort/bird_sort.dart' as engine;
+import 'package:game_core/game_core.dart';
 
-/// Preserve the original seeded positions; every fifth level is a breather.
+const challengeVersion = 2;
+const strategyVersion = 3;
+const recoveryVersion = 4;
+
+int layoutFor(int index, LevelResult? result) {
+  if (index < 60) return 1;
+  if (result?.completed == true) return result?.layoutVersion ?? 1;
+  return recoveryVersion;
+}
+
 /// A bijective species mapping changes character variety, never solvability.
-engine.Level aviaryLevelFor(int index) {
-  final base = index % 5 == 4
+engine.Level aviaryLevelFor(int index, {int version = recoveryVersion}) {
+  final base = version >= challengeVersion && index >= 60
+      ? engine.challengeLevelFor(
+          index,
+          legacy: version == challengeVersion,
+          previousRhythm: version <= strategyVersion,
+        )
+      : index % 5 == 4
       ? engine
             .generateLevel(
               const engine.GeneratorParams(

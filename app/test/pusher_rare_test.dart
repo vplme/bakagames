@@ -111,7 +111,7 @@ void main() {
       hearts += model.coins.first.rare == RareCoin.heart ? 1 : 0;
       rainbows += model.coins.first.rare == RareCoin.rainbow ? 1 : 0;
       for (final coin in model.coins) {
-        model.world.destroyBody(coin.body);
+        coin.body.destroy();
       }
       model.coins.clear();
     }

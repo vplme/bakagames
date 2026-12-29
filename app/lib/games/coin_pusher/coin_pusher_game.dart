@@ -1,10 +1,13 @@
 import '../../shell/game_play_layout.dart';
+
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flame/game.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:game_core/game_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../shell/registry.dart';
 import '../shared/arcade_home.dart';
 import '../../shell/settings.dart';
@@ -82,11 +85,11 @@ class _PusherScreenState extends State<PusherScreen>
   Future<void> _load() async {
     try {
       final raw = await _prefs.getString(_key);
+      if (!mounted) return;
       final model = PusherModel(
         saved: raw == null ? null : jsonDecode(raw) as Map<String, dynamic>,
       );
       model.introducePrizes();
-      if (!mounted) return;
       setState(() {
         _error = null;
         _game = PusherGame(
@@ -269,7 +272,7 @@ class _PusherScreenState extends State<PusherScreen>
               child: ListView(
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                children: [_collectionShelf(game.model)],
+                children: [_collectionShelf(_collectionSnapshot(game.model))],
               ),
             ),
           ],
@@ -558,7 +561,19 @@ class _PusherScreenState extends State<PusherScreen>
   }
 }
 
-Widget _collectionShelf(PusherModel model) => Container(
+typedef _Collection = ({
+  int collected,
+  int? nextPrizeIndex,
+  Map<String, int> collection,
+});
+
+_Collection _collectionSnapshot(PusherModel model) => (
+  collected: model.collected,
+  nextPrizeIndex: model.nextPrizeIndex,
+  collection: Map.unmodifiable(model.collection),
+);
+
+Widget _collectionShelf(_Collection model) => Container(
   margin: const EdgeInsets.symmetric(vertical: 10),
   padding: const EdgeInsets.all(12),
   decoration: BoxDecoration(
@@ -661,14 +676,19 @@ class _PusherHome extends StatefulWidget {
 }
 
 class _PusherHomeState extends State<_PusherHome> {
-  late Future<PusherModel> _future = _load();
-  Future<PusherModel> _load() async {
+  late Future<_Collection> _future = _load();
+  Future<_Collection> _load() async {
     final raw = await SharedPreferencesAsync().getString(
       'coin_pusher.session.v1',
     );
-    return PusherModel(
+    final model = PusherModel(
       saved: raw == null ? null : jsonDecode(raw) as Map<String, dynamic>,
     );
+    try {
+      return _collectionSnapshot(model);
+    } finally {
+      model.dispose();
+    }
   }
 
   void _reload() {
@@ -681,7 +701,7 @@ class _PusherHomeState extends State<_PusherHome> {
     semanticLabel: prizeNames[index],
   );
   @override
-  Widget build(BuildContext context) => FutureBuilder<PusherModel>(
+  Widget build(BuildContext context) => FutureBuilder<_Collection>(
     future: _future,
     builder: (context, snapshot) {
       if (!snapshot.hasData) {
@@ -700,8 +720,7 @@ class _PusherHomeState extends State<_PusherHome> {
       final next = model.nextPrizeIndex;
       return ArcadeHome(
         title: 'Pocket Pusher',
-        subtitle:
-            'Little treasures. Cuddly companions.\nA whole shelf of friends to bring together.',
+        subtitle: 'Little treasures. Cuddly companions.\nA whole shelf of friends to bring together.',
         action: 'Play the arcade',
         summary:
             '${model.collected} coins collected · every push a little closer',

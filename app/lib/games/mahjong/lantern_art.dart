@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const lanternJade = Color(0xFF155E59);
 const lanternGold = Color(0xFFFFCD69);

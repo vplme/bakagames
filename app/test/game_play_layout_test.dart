@@ -1,5 +1,5 @@
 import 'package:baka_games/shell/game_play_layout.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'game_menu_helpers.dart';

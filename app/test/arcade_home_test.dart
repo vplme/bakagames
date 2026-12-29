@@ -1,7 +1,7 @@
 import 'package:baka_games/games/coin_pusher/coin_pusher_game.dart';
 import 'package:baka_games/games/mergefront/mergefront_game.dart';
 import 'package:baka_games/shell/settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';

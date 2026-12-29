@@ -5,7 +5,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:baka_games/games/mahjong/mahjong_game.dart';
 import 'package:baka_games/games/mahjong/model.dart';
 import 'package:baka_games/shell/settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'table_games_widget_test.dart' show MemoryStore;
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:game_core/game_core.dart';
 import 'aviary.dart';
 import '../../shell/registry.dart';

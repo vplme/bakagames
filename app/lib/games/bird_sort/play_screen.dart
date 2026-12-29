@@ -8,7 +8,7 @@ import 'aviary_levels.dart';
 import '../../shell/settings_screen.dart';
 
 import 'package:bird_sort/bird_sort.dart' as engine;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../shell/settings.dart';
 import 'board.dart';
@@ -59,7 +59,9 @@ class _BirdSortPlayScreenState extends State<BirdSortPlayScreen> {
     widget.settings?.recordPlay('bird_sort');
     final debug = widget.debugLevel;
     final index = widget.levelIndex;
-    _levelFuture = debug != null ? Future.value(debug) : _generateLevel(index);
+    _levelFuture = debug != null
+        ? Future.value(debug)
+        : _loadLevel(index, widget.store);
   }
 
   @override
@@ -496,5 +498,10 @@ class _BirdSortPlayScreenState extends State<BirdSortPlayScreen> {
 Future<engine.SolveResult> _solveInIsolate(engine.GameState snapshot) =>
     Isolate.run(() => engine.solve(snapshot));
 
-Future<engine.Level> _generateLevel(int index) =>
-    Isolate.run(() => aviaryLevelFor(index));
+Future<engine.Level> _loadLevel(int index, ProgressStore? store) async {
+  final progress = index < 60 ? null : await store?.load('bird_sort');
+  return _generateLevel(index, layoutFor(index, progress?.results[index]));
+}
+
+Future<engine.Level> _generateLevel(int index, int version) =>
+    Isolate.run(() => aviaryLevelFor(index, version: version));

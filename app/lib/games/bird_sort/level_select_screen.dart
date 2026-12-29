@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'package:material_ui/material_ui.dart';
 import 'package:game_core/game_core.dart';
 import 'aviary.dart';
 
@@ -54,7 +55,10 @@ class _AviaryLevelSelectScreenState extends State<AviaryLevelSelectScreen> {
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
               padding: const EdgeInsets.all(20),
-              itemCount: (widget.definition.levelCount / 10).ceil(),
+              itemCount: math.max(
+                (widget.definition.levelCount / 10).ceil(),
+                progress.highestUnlocked ~/ 10 + 11,
+              ),
               itemBuilder: (context, chapter) => Container(
                 margin: const EdgeInsets.only(bottom: 20),
                 clipBehavior: Clip.antiAlias,
@@ -153,12 +157,17 @@ class _AviaryLevelSelectScreenState extends State<AviaryLevelSelectScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (unlocked)
-                Text(
-                  '${i + 1}',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: aviaryInk,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${i + 1}',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: aviaryInk,
+                      ),
+                    ),
                   ),
                 )
               else

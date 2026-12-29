@@ -2,7 +2,7 @@ import 'game_menu_helpers.dart';
 import 'package:baka_games/games/bird_sort/play_controller.dart';
 import 'package:baka_games/games/bird_sort/play_screen.dart';
 import 'package:bird_sort/bird_sort.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Level tinyLevel({bool remove = false}) => Level(

@@ -66,16 +66,13 @@ class PusherCoin {
   ]);
 }
 
-class _HeightFilter extends ContactFilter {
-  @override
-  bool shouldCollide(Fixture a, Fixture b) {
-    final ca = a.userData, cb = b.userData;
-    if (ca is PusherCoin && cb is PusherCoin) {
-      return ca.z < cb.z + cb.height - .025 && cb.z < ca.z + ca.height - .025;
-    }
-    final coin = ca is PusherCoin ? ca : cb;
-    return coin is! PusherCoin || coin.z < .6;
+bool _shouldCollide(Shape a, Shape b, Vector2 normal) {
+  final ca = a.userData, cb = b.userData;
+  if (ca is PusherCoin && cb is PusherCoin) {
+    return ca.z < cb.z + cb.height - .025 && cb.z < ca.z + ca.height - .025;
   }
+  final coin = ca is PusherCoin ? ca : cb;
+  return coin is! PusherCoin || coin.z < .6;
 }
 
 /// Upright cylinder stacking, planar contacts, and economy. Rendering never decides payouts.
@@ -91,7 +88,10 @@ class PusherModel {
   static const dropMaxX = pusherRight - .4;
   String? dropBlockedReason;
   // Gravity acts only on height in _stepHeights; the tabletop is level.
-  final World world = World(Vector2.zero());
+  final World world = World(
+    gravity: Vector2.zero(),
+    definition: WorldDef(enableSleep: false),
+  );
   final List<PusherCoin> coins = [];
   late final Body pusher;
   final Map<String, int> collection = {};
@@ -127,32 +127,39 @@ class PusherModel {
   double get pusherY => 2 + math.sin(phase) * .8;
 
   PusherModel({Map<String, dynamic>? saved, int lifetimeCollected = 0}) {
+    try {
+      _initialize(saved, lifetimeCollected);
+    } catch (_) {
+      dispose();
+      rethrow;
+    }
+  }
+
+  void dispose() => world.destroy();
+
+  void _initialize(Map<String, dynamic>? saved, int lifetimeCollected) {
     collected = lifetimeCollected;
-    world.setContactFilter(_HeightFilter());
+    // Stacked coins can start or stop touching as their heights change.
+    world.preSolveCallback = _shouldCollide;
     pusher = world.createBody(
       BodyDef(type: BodyType.kinematic, position: Vector2(5, 2)),
     );
-    pusher.createFixture(
-      FixtureDef(
-        PolygonShape()
-          ..setAsBoxXY((pusherRight - pusherLeft) / 2, pusherHalfDepth),
-        friction: .3,
-      ),
+    pusher.createShape(
+      Polygon.box((pusherRight - pusherLeft) / 2, pusherHalfDepth),
+      ShapeDef(material: SurfaceMaterial(friction: .3)),
     );
     // Solid rear shoulders open diagonally onto the wider front bed.
     final shoulders = world.createBody(BodyDef());
     for (final right in [false, true]) {
       Vector2 point(double x, double y) => Vector2(right ? 10 - x : x, y);
-      shoulders.createFixture(
-        FixtureDef(
-          PolygonShape()..set([
-            point(-.1, 0),
-            point(1.85, 0),
-            point(1.85, 3.6),
-            point(-.1, 5.2),
-          ]),
-          friction: .3,
-        ),
+      shoulders.createShape(
+        Polygon([
+          point(-.1, 0),
+          point(1.85, 0),
+          point(1.85, 3.6),
+          point(-.1, 5.2),
+        ]),
+        ShapeDef(material: SurfaceMaterial(friction: .3)),
       );
     }
     if (saved != null) {
@@ -282,7 +289,7 @@ class PusherModel {
       }
     }
     if (saved == null) introducePrizes();
-    pusher.setTransform(Vector2(5, pusherY), 0);
+    pusher.setTransform(Vector2(5, pusherY), const Rot.identity());
   }
 
   void _coin(
@@ -307,15 +314,12 @@ class PusherModel {
       ),
     );
     final coin = PusherCoin(body, value, z, vz, prize, mega, rare);
-    body.createFixture(
-      FixtureDef(
-        coin.isGoldBar
-            ? (PolygonShape()..setAsBoxXY(.8, .4))
-            : (CircleShape()..radius = coin.radius),
+    body.createShape(
+      coin.isGoldBar ? Polygon.box(.8, .4) : Circle(radius: coin.radius),
+      ShapeDef(
         userData: coin,
-        density: 1,
-        friction: .3,
-        restitution: .08,
+        enablePreSolveEvents: true,
+        material: SurfaceMaterial(friction: .3, restitution: .08),
       ),
     );
     coins.add(coin);
@@ -410,7 +414,7 @@ class PusherModel {
     soundEvents.clear();
     final fresh = PusherModel(lifetimeCollected: collected);
     for (final c in coins) {
-      world.destroyBody(c.body);
+      c.body.destroy();
     }
     coins.clear();
     for (final c in fresh.coins) {
@@ -429,6 +433,7 @@ class PusherModel {
     accumulator = 0;
     cooldown = 0;
     randomState = fresh.randomState;
+    fresh.dispose();
     prizesIntroduced = true;
     justCollected.clear();
     justUnlocked.clear();
@@ -441,7 +446,7 @@ class PusherModel {
     turboRemaining = showerCooldown = rainbowRemaining = 0;
     lastPerk = null;
     dropBlockedReason = null;
-    pusher.setTransform(Vector2(5, pusherY), 0);
+    pusher.setTransform(Vector2(5, pusherY), const Rot.identity());
     pusher.linearVelocity = Vector2.zero();
   }
 
@@ -470,7 +475,7 @@ class PusherModel {
       phase = (phase + step * (turboRemaining > 0 ? 3.2 : 1.6)) % (2 * math.pi);
       pusher.linearVelocity = Vector2(0, (pusherY - pusher.position.y) / step);
       _stepHeights(step);
-      world.stepDt(step);
+      world.step(step);
       for (final c in coins.toList()) {
         final p = c.body.position;
         final side = p.x < .25 || p.x > 9.75;
@@ -530,7 +535,7 @@ class PusherModel {
             boostCharge -= boostTarget;
             _triggerPerk();
           }
-          world.destroyBody(c.body);
+          c.body.destroy();
           coins.remove(c);
         }
       }
@@ -687,9 +692,6 @@ class PusherModel {
       } else {
         c.z = next;
         c.body.linearDamping = .08;
-      }
-      for (final fixture in c.body.fixtures) {
-        fixture.refilter();
       }
     }
   }

@@ -4,7 +4,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.14.4
 dependencies:
   flutter:
     sdk: flutter
@@ -14,11 +14,12 @@ dependencies:
     path: ../packages/match_three
   bird_sort:
     path: ../packages/bird_sort
-  cupertino_icons: ^1.0.8
-  shared_preferences: ^2.5.5
+  cupertino_icons: ^2.0.0
+  shared_preferences: ^2.5.6
   audioplayers: ^6.8.1
   flame: ^1.38.2
-  forge2d: ^0.13.1
+  forge2d: ^0.15.3
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
