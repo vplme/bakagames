@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bird colours by colour id. Distinct hues, readable on the sky background.
 const List<Color> birdPalette = [

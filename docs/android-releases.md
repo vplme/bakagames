@@ -11,7 +11,7 @@ change store listings, screenshots, or changelogs.
 | CI | PR, push to `main`, manual, or called by deployment | Analysis, app/package tests, release-script tests, debug APK |
 | Deploy Android (Play internal) | `vMAJOR.MINOR.PATCH` tag or manual | Checks, signed release AAB, optional Play internal upload |
 
-Both use Flutter **3.44.3**, Dart **3.12.2**, and Java **21** for Android builds.
+Both use Flutter **3.50.4**, Dart **3.14.4**, and Java **21** for Android builds.
 Flutter is pinned in `.github/actions/setup-flutter/action.yml`. Every checkout
 fetches Git LFS assets. Release checks run on the actual selected commit before
 signing credentials are used. Ruby/Fastlane is installed only for uploads;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared gameplay action shape; each game supplies its own colors and actions.
 class PlayControlButton extends StatelessWidget {

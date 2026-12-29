@@ -90,7 +90,7 @@ handles the rest.
 
 ## Running it
 
-Requires the Flutter SDK (Dart `^3.12.2`). Targets iOS and Android.
+Requires Flutter 3.50.4 (Dart 3.14.4) and Clang for native Box2D builds on Linux. Targets iOS and Android.
 
 ```bash
 cd app

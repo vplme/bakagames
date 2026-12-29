@@ -1,3 +1,4 @@
+import 'package:forge2d/forge2d.dart' show Rot;
 import 'package:baka_games/games/coin_pusher/pusher_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,7 +78,10 @@ void main() {
     expect(mega.isMegaCoin, isTrue);
     expect(mega.isGoldBar, isFalse);
     expect(mega.radius, .85);
-    mega.body.setTransform(mega.body.position.clone()..setValues(5, 12), 0);
+    mega.body.setTransform(
+      mega.body.position.clone()..setValues(5, 12),
+      const Rot.identity(),
+    );
     expect(restored.update(1 / 60), 25);
     expect(restored.update(1 / 60), 0);
     expect(restored.balance, 26);

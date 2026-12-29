@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'games/bird_sort/bird_sort_game.dart';
 import 'games/coin_pusher/coin_pusher_game.dart';

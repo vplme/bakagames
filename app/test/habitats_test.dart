@@ -4,7 +4,7 @@ import 'package:baka_games/games/bird_sort/aviary.dart';
 import 'package:baka_games/games/bird_sort/aviary_levels.dart';
 import 'package:baka_games/games/bird_sort/bird_sort_game.dart';
 import 'package:baka_games/games/bird_sort/play_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

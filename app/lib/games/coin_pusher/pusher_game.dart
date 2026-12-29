@@ -671,7 +671,9 @@ class PusherGame extends FlameGame {
   // layout changes). onLoad runs only once, so retain sprites across removal.
   // The owning screen releases them when the session actually ends.
   void disposeResources() {
+    if (_resourcesDisposed) return;
     _resourcesDisposed = true;
+    model.dispose();
     for (final image in toys.values) {
       image.dispose();
     }

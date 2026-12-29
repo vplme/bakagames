@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:game_core/game_core.dart';
 
 /// Pairs a [GameDefinition] with the widgets that play it.

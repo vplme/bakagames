@@ -3,6 +3,7 @@ import 'package:game_core/game_core.dart';
 
 import 'level_select_screen.dart';
 import 'aviary_home_screen.dart';
+import 'aviary_levels.dart';
 import 'aviary_preview.dart';
 import '../../shell/registry.dart';
 import '../../shell/settings.dart';
@@ -32,7 +33,15 @@ GameEntry birdSortEntry({
 
   Future<void> saveWin(int levelIndex, int moves) async {
     final p = await store.load(definition.id);
-    await store.save(definition.id, p.withCompleted(levelIndex, moves));
+    final version = layoutFor(levelIndex, p.results[levelIndex]);
+    await store.save(
+      definition.id,
+      p.withCompleted(
+        levelIndex,
+        moves,
+        layoutVersion: version == 1 ? null : version,
+      ),
+    );
   }
 
   Widget buildPlay(BuildContext context, int levelIndex) => BirdSortPlayScreen(

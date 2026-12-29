@@ -1,13 +1,80 @@
 import 'game_menu_helpers.dart';
+
 import 'package:baka_games/games/bird_sort/aviary.dart';
 import 'package:baka_games/games/bird_sort/aviary_levels.dart';
 import 'package:baka_games/games/bird_sort/board.dart';
 import 'package:baka_games/games/bird_sort/play_screen.dart';
 import 'package:bird_sort/bird_sort.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:game_core/game_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('the second break replaces only unplayed expert boards', () {
+    for (final (index, version, count) in [(508, 2, 9), (5008, 3, 10)]) {
+      final win = LevelResult(completed: true, layoutVersion: version);
+      expect(
+        aviaryLevelFor(index, version: layoutFor(index, win)).colourCount,
+        count,
+      );
+      expect(
+        aviaryLevelFor(index, version: layoutFor(index, null)).colourCount,
+        6,
+      );
+      expect(
+        aviaryLevelFor(index + 1),
+        aviaryLevelFor(index + 1, version: version),
+      );
+    }
+  });
+
+  test('completed version 2 boards survive the strategic tier upgrade', () {
+    const prior = LevelResult(completed: true, layoutVersion: 2, bestMoves: 30);
+    expect(layoutFor(999, null), recoveryVersion);
+    expect(layoutFor(1000, null), recoveryVersion);
+    expect(layoutFor(1000, prior), 2);
+    expect(
+      aviaryLevelFor(1000, version: layoutFor(1000, prior)).colourCount,
+      8,
+    );
+    expect(aviaryLevelFor(1000).colourCount, 10);
+    final saved = GameProgress().withCompleted(
+      1000,
+      34,
+      layoutVersion: layoutFor(1000, null),
+    );
+    expect(
+      layoutFor(1000, GameProgress.fromJson(saved.toJson()).results[1000]),
+      recoveryVersion,
+    );
+  });
+
+  test(
+    'old wins retain original puzzles and new wins retain challenge layouts',
+    () {
+      var p = GameProgress.fromJson({
+        'highestUnlocked': 510,
+        'results': {
+          '509': {'completed': true, 'bestMoves': 8},
+        },
+      });
+      Level replay(int index) =>
+          aviaryLevelFor(index, version: layoutFor(index, p.results[index]));
+      expect(replay(509).colourCount, 3);
+      final next = replay(510);
+      expect(next.colourCount, 9);
+      p = p
+          .withCompleted(509, 12, layoutVersion: challengeVersion)
+          .withCompleted(510, 30, layoutVersion: challengeVersion);
+      p = GameProgress.fromJson(p.toJson());
+      expect(replay(509).colourCount, 3);
+      expect(p.results[509]?.bestMoves, 8);
+      expect(replay(510), next);
+      expect(p.highestUnlocked, 511);
+      expect(p.completedCount, 2);
+    },
+  );
+
   test(
     'paced levels are deterministic, solvable, and feature all fifteen species',
     () {
@@ -56,7 +123,7 @@ void main() {
           state = applyMove(state, move);
         }
         expect(state.isWon, true);
-        if (i % 5 == 4) expect(level.colourCount, 3);
+        if (i < 60 && i % 5 == 4) expect(level.colourCount, 3);
       }
       expect(seen, {for (var i = 0; i < 15; i++) i});
       expect(collectedCount(0), 3);
@@ -79,6 +146,36 @@ void main() {
     },
   );
 
+  testWidgets('ten species leave the empty perch reachable on small screens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: true,
+            textScaler: TextScaler.linear(1.3),
+          ),
+          child: child!,
+        ),
+        home: BirdSortPlayScreen(
+          levelIndex: 759,
+          debugLevel: aviaryLevelFor(759),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final empty = find.byKey(const ValueKey('branch10'));
+    await tester.ensureVisible(empty);
+    await tester.pumpAndSettle();
+    expect(empty.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final pair in [
     [8, 9],
     [10, 11],
@@ -95,9 +192,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(1.3)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.3)),
             child: child!,
           ),
           home: BirdSortPlayScreen(

@@ -1,6 +1,6 @@
 # Pocket Aviary
 
-Implemented in the existing Flutter game. The bird_sort game ID, saved JSON schema, completed levels, best-move records, sorting rules, undo history, and solver remain compatible.
+Implemented in the existing Flutter game. The bird_sort game ID, backward-compatible saved JSON, completed levels, best-move records, sorting rules, undo history, and solver remain compatible.
 
 ## Play and progression
 
@@ -9,7 +9,10 @@ Implemented in the existing Flutter game. The bird_sort game ID, saved JSON sche
 - Input remains active during movement; a new transition starts from the current interpolated position.
 - Next level appears on completion without waiting for celebration. It waits for persistence and offers retry after a save failure.
 - Collection derives from distinct completed levels: three starter birds, then discoveries at 3, 8, 15, 24, 35, 48, 63, 80, 99, 120, 143, and 168 completions. Replays never duplicate collection credit.
-- Sunny garden, cherry grove, and moonlit forest rotate every ten levels. Every fifth puzzle is an easier three-species breather. Other puzzles retain original seeded positions with a bijective species remapping. Existing best scores remain saved, including scores on levels now used as breathers.
+- Sunny garden, cherry grove, and moonlit forest rotate every ten levels. Levels 1–60 retain the introductory progression. Completed levels without a layout version always use the original generator, including three-species breathers every fifth level. New completions from level 61 store layoutVersion 4. Versions 2 and 3 retain the original expert puzzle in slot 9. Previously completed version 2 levels above 1,000 retain their seeded eight-to-ten species rotation. Replays preserve that version and the best score.
+- Regular puzzles use six species from level 61, seven from 151, eight from 301, nine from 501 and ten from 751. From 1,001 onward regular boards keep ten species and recovery boards keep six. The picker extends at least 100 levels past the highest unlocked level.
+- Within each ten-level habitat after the introduction, slots 3 and 7 target expert difficulty, slots 5 and 9 use five or six species for a break, and slot 10 targets master difficulty. The engine swaps birds in a solvable cycle and keeps solver-verified permutations. It ranks candidates by solution length, proven losing openings and choices along a winning path. These scores estimate difficulty and can overlap between tiers.
+- Strategic tiers start at 1,001 (Master), 2,001 (Grandmaster), 3,501 (Legendary) and 5,001 (Maximum). Regular boards target 80, 90 and 100 points respectively before switching to the highest available score. Candidate budgets increase from 5 to 8, 12 and 16. Expert slots add three candidates and finales add seven. Generation is bounded, so the strongest sampled puzzle may fall short of its target.
 - Both the OS reduced-motion preference and the in-app switch suppress idle motion and use instant moves. Sound and haptic switches persist independently.
 - Compact screens/enlarged text scroll vertically instead of shrinking birds. Perches have a minimum 66-pixel height.
 

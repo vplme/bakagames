@@ -2,7 +2,7 @@ import 'game_menu_helpers.dart';
 import 'package:baka_games/games/match_three/match_three_game.dart';
 import 'package:baka_games/shell/settings.dart';
 import 'package:baka_games/games/match_three/sweets_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_core/game_core.dart';
 import 'package:match_three/match_three.dart';

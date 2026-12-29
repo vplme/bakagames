@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Consistent, compact game chrome with an accessible in-place menu.
 class GamePlayLayout extends StatefulWidget {

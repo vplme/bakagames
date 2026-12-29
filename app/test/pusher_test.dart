@@ -1,10 +1,11 @@
+import 'package:forge2d/forge2d.dart' show Rot, Vector2;
 import 'game_menu_helpers.dart';
 import 'dart:convert';
 import 'package:baka_games/games/coin_pusher/pusher_game.dart';
 import 'package:baka_games/shell/home_screen.dart';
 import 'package:baka_games/shell/progress_store.dart';
 import 'package:baka_games/shell/registry.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -41,7 +42,7 @@ void main() {
     );
     model.coins.last.body.setTransform(
       model.coins.last.body.position.clone()..setValues(5, 8),
-      0,
+      const Rot.identity(),
     );
     expect(
       comparePusherDepth(model.coins.first, model.coins.last),
@@ -70,7 +71,7 @@ void main() {
     for (final c in restored.coins) {
       c.body.setTransform(
         c.body.position.clone()..setValues(c.value == 10 ? 3 : 7, 12),
-        0,
+        const Rot.identity(),
       );
     }
     expect(restored.update(1 / 60), 35);
@@ -95,7 +96,10 @@ void main() {
         final restored = PusherModel(saved: model.toJson());
         expect(restored.comboCoins, 4);
         final last = restored.coins.single;
-        last.body.setTransform(last.body.position.clone()..setValues(7, 12), 0);
+        last.body.setTransform(
+          last.body.position.clone()..setValues(7, 12),
+          const Rot.identity(),
+        );
         restored.update(dt);
         expect(restored.coins.where((c) => c.isLargeCoin), hasLength(1));
         expect(restored.justRewards, hasLength(1));
@@ -145,7 +149,7 @@ void main() {
     final restored = PusherModel(saved: model.toJson());
     restored.coins.first.body.setTransform(
       restored.coins.first.body.position.clone()..setValues(0, 8),
-      0,
+      const Rot.identity(),
     );
     expect(restored.update(1 / 60), 0);
     expect(restored.pendingLargeCoins, 0);
@@ -220,7 +224,7 @@ void main() {
       expect(PusherModel(saved: model.toJson()).toJson(), model.toJson());
       newest.body.setTransform(
         newest.body.position.clone()..setValues(5, 12),
-        0,
+        const Rot.identity(),
       );
       model.update(1 / 60);
       expect(model.collection[prizeIds[newest.prize - 1]], 1);
@@ -542,14 +546,17 @@ void main() {
     final lower = model.coins[0], upper = model.coins[1];
     expect(upper.z, closeTo(PusherCoin.thickness, .001));
     expect((upper.body.position - lower.body.position).length, lessThan(.1));
-    lower.body.linearVelocity.setValues(1, 0);
+    lower.body.linearVelocity = Vector2(1, 0);
     for (var i = 0; i < 15; i++) {
       model.update(1 / 60);
     }
     expect(upper.body.position.x, greaterThan(5));
     final roundtrip = PusherModel(saved: model.toJson());
     expect(roundtrip.toJson(), model.toJson());
-    lower.body.setTransform(lower.body.position.clone()..setValues(8, 8), 0);
+    lower.body.setTransform(
+      lower.body.position.clone()..setValues(8, 8),
+      const Rot.identity(),
+    );
     for (var i = 0; i < 60; i++) {
       model.update(1 / 60);
     }

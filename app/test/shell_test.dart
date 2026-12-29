@@ -4,7 +4,7 @@ import 'package:baka_games/main.dart';
 import 'package:baka_games/shell/progress_store.dart';
 import 'package:baka_games/shell/registry.dart';
 import 'package:baka_games/shell/settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_core/game_core.dart';
 import 'package:match_three/levels.dart';
